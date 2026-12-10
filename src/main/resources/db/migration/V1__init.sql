@@ -8,8 +8,8 @@ create table account (
 );
 
 -- Журнал проводок: append-only. Ошибку исправляют контр-проводкой,
--- а не UPDATE/DELETE. Нулевая сумма запрещена: проводки, которая ничего
--- не меняет, существовать не должно.
+-- а не UPDATE/DELETE. Нулевая сумма запрещена: проводок, которые ничего
+-- не меняют, существовать не должно.
 create table ledger_entry (
     id          bigint generated always as identity primary key,
     account_id  uuid        not null references account (id),

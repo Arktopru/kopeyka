@@ -1,6 +1,5 @@
 package ru.arktopru.kopeyka;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +40,11 @@ class LedgerFlowTest {
     @Autowired
     private ObjectMapper json;
 
+    /**
+     * Общий хелпер: создаёт RUB-счёт через HTTP и возвращает его id.
+     * Заодно это самый частый «зелёный путь» — если он сломается,
+     * упадут все тесты, которые его вызывают.
+     */
     private UUID createAccount() throws Exception {
         String body = mvc.perform(post("/api/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -54,6 +58,11 @@ class LedgerFlowTest {
         return UUID.fromString(json.readTree(body).get("id").asText());
     }
 
+    /** Главный сценарий: баланс — производная от журнала.
+     * Кладём +1500.00 и списываем 42.00 (в копейках), ожидаем 145800.
+     * Таблицы «баланс» в схеме нет — эндпоинт считает sum() по проводкам,
+     * поэтому расхождение «баланс vs журнал» невозможно в принципе.
+     */
     @Test
     void balanceIsDerivedFromEntries() throws Exception {
         UUID accountId = createAccount();
@@ -78,6 +87,11 @@ class LedgerFlowTest {
                 .andExpect(jsonPath("$.balance").value(145800));
     }
 
+    /**
+     * Проводка «на ноль» — мусор в журнале: она ничего не меняет, но попадает
+     * во все свёрки и отчёты. Сервис отбивает её быстрым 400
+     * (ZeroAmountException), CHECK `amount <> 0` в БД — второй эшелон обороны.
+     */
     @Test
     void zeroAmountEntryIsRejected() throws Exception {
         UUID accountId = createAccount();
@@ -90,12 +104,22 @@ class LedgerFlowTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Чужого счёта не существует — отвечаем 404, а не пустым балансом.
+     * Пустой баланс («0») клиент читался бы как «счёт есть, денег нет»,
+     * это другой факт, выдумывать его нельзя.
+     */
     @Test
     void unknownAccountIsNotFound() throws Exception {
         mvc.perform(get("/api/accounts/" + UUID.randomUUID() + "/balance"))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Валюта — строго три латинские буквы (ISO 4217). Валидация на входе
+     * (Jakarta @Pattern в DTO), CHECK в схеме — второй эшелон на случай
+     * записи мимо API. Кириллица в код валюты не пройдёт.
+     */
     @Test
     void currencyIsValidatedOnCreate() throws Exception {
         mvc.perform(post("/api/accounts")
@@ -106,10 +130,13 @@ class LedgerFlowTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Сам по себе зелёный контекст — уже проверка: при старте Flyway накатил
+     * V1__init.sql, а Hibernate в режиме `ddl-auto: validate` сверил сущности
+     * с реальной схемой и промолчал. Плюс фиксируем, что контейнер жив.
+     */
     @Test
     void containerHasFlywayMigration() {
-        // Flyway должен накатить V1 при старте контекста; если бы легаси-таблиц не было,
-        // контекст бы не поднялся (ddl-auto: validate). Проверяем заодно, что БД живая.
         assertThat(POSTGRES.isRunning()).isTrue();
     }
 }
