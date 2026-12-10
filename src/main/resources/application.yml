@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: kopeyka
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/kopeyka}
+    username: ${DB_USER:kopeyka}
+    password: ${DB_PASS:kopeyka}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
