@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: kedr-132
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK
+        run: echo "JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java))))" >> "$GITHUB_ENV"
+
+      - name: Build & test
+        run: ./gradlew build --no-daemon
