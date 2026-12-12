@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: kedr-132
+    runs-on: kedr-srv
     steps:
       - uses: actions/checkout@v4
 
