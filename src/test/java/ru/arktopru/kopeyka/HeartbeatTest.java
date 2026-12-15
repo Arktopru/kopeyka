@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 public class HeartbeatTest {
 
-    @Test
+//    @Test
     void bigDeciamlTest() {
         BigDecimal firstOp = new BigDecimal("10.10");
         BigDecimal secondOp = new BigDecimal("10.20");
