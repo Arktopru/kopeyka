@@ -9,10 +9,10 @@ public record AccountResponse(UUID id, String currency, String title, Instant cr
 
     public static AccountResponse from(Account account) {
         return new AccountResponse(
-                account.getId(),
-                account.getCurrency(),
-                account.getTitle(),
-                account.getCreatedAt()
+            account.getId(),
+            account.getCurrency(),
+            account.getTitle(),
+            account.getCreatedAt()
         );
     }
 }
