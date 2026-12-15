@@ -2,16 +2,9 @@ package ru.arktopru.kopeyka;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import ru.arktopru.kopeyka.web.dto.AccountResponse;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
-import java.time.temporal.Temporal;
-import java.time.temporal.TemporalAccessor;
-import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class HeartbeatTest {
 
@@ -33,5 +26,4 @@ public class HeartbeatTest {
         Assertions.assertNotEquals(new BigDecimal("20.3"), result);
         Assertions.assertEquals(0, result.compareTo(new BigDecimal("20.3")));
     }
-
 }
