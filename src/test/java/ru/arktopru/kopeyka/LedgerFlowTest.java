@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * с uuid/bigint и CHECK-ограничениями). Требует Docker; без Docker тест
  * просто скипается, а не падает.
  */
-//@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers(disabledWithoutDocker = true)
 @AutoConfigureMockMvc
 @SpringBootTest
 class LedgerFlowTest {
@@ -138,11 +138,6 @@ class LedgerFlowTest {
     @Test
     void containerHasFlywayMigration() {
         assertThat(POSTGRES.isRunning()).isTrue();
-    }
-
-    @Test
-    void redTest() {
-        fail("Red test");
     }
 }
 
