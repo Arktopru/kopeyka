@@ -15,3 +15,11 @@ jobs:
 
       - name: Build & test
         run: ./gradlew build --no-daemon
+
+      - name: Guard — ноль выполненных тестов не зелёный
+        run: |
+          total=$(grep -ho 'tests="[0-9]*"'   build/test-results/test/*.xml | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          skip=$(grep -ho 'skipped="[0-9]*"'  build/test-results/test/*.xml | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          ran=$((total - skip))
+          echo "тестов выполнено: $ran (скипнуто: $skip)"
+          [ "$ran" -ge 1 ] || { echo "НЕЛЕНЬ: ни один тест не выполнен — это изолента, не зелёный"; exit 1; }
