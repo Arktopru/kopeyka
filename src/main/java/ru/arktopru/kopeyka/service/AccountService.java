@@ -43,7 +43,7 @@ public class AccountService {
             throw new ZeroAmountException();
         }
         Account account = requireAccount(accountId);
-        return entries.save(new LedgerEntry(account, amount, txnId, description, Instant.now()));
+        return entries.save(new LedgerEntry(account, -amount, txnId, description, Instant.now()));
     }
 
     @Transactional(readOnly = true)
