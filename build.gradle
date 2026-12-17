@@ -1,8 +1,19 @@
+buildscript {
+    repositories {mavenCentral()}
+    dependencies {
+        //Flyway 11+ модульный: модуль postgres`а живет на classpath плагине,
+        //не в зависимостях приложения. Версия = flyway-core из Boot (11.7.2)
+        classpath 'org.flywaydb:flyway-database-postgresql:11.10.4'
+    }
+}
+
 plugins {
     id 'java'
     id 'org.springframework.boot' version '3.5.16'
     id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.flywaydb.flyway' version '11.10.4'
 }
+ext['flyway.version'] = '11.10.4'
 
 group = 'ru.arktopru'
 version = '0.1.0'
@@ -43,4 +54,11 @@ test {
         events "passed", "skipped", "failed"
         showStandardStreams = true
     }
+}
+
+flyway {
+    url = 'jdbc:postgresql://localhost:5432/kopeyka'
+    user = 'postgres'
+    password = 'ci-pass'
+    locations = ['filesystem:src/main/resources/db/migration']
 }
